@@ -1,0 +1,12 @@
+participant_id,track,group,session_type,experiment_version,question_id,question_type,difficulty,order,layout,answer,expected,correct,response_seconds,viewport_width,viewport_height,total_test_seconds,completed,source_file,language,upper,lower,outlier
+P-148b1cdb624c,code,C,main,3,Q11,addition,easy,5,unified,No,No,True,89.153,1920,953,421.673,True,results_P-o3(1).csv,tr,67.25475,-16.65525,True
+P-3f3944516c7d,text,A,main,3,Q09,geometry,medium,9,side,No,No,True,100.308,1491,740,348.732,True,results_P-3f3944516c7d(2).csv,tr,77.29749999999999,-15.080499999999994,True
+P-704242951512,text,B,main,3,Q02,logic,hard,2,side,Yes,No,False,121.652,1512,859,655.876,True,results_P-704242951512(2).csv,tr,77.29749999999999,-15.080499999999994,True
+P-704242951512,text,B,main,3,Q08,logic,hard,8,unified,Yes,Yes,True,85.709,1512,859,655.876,True,results_P-704242951512(2).csv,tr,83.834375,-25.854624999999995,True
+P-813eee06258a,code,C,main,3,Q08,logic,hard,2,unified,Yes,Yes,True,110.468,1512,859,749.116,True,results_P-813eee06258a(in).csv,tr,67.25475,-16.65525,True
+P-813eee06258a,code,C,main,3,Q09,geometry,medium,3,unified,No,No,True,135.915,1512,859,749.116,True,results_P-813eee06258a(in).csv,tr,67.25475,-16.65525,True
+P-813eee06258a,code,C,main,3,Q10,boundary,medium,4,unified,No,Yes,False,98.412,1512,859,749.116,True,results_P-813eee06258a(in).csv,tr,67.25475,-16.65525,True
+P-813eee06258a,code,C,main,3,Q02,logic,hard,8,side,No,No,True,145.46,1512,859,749.116,True,results_P-813eee06258a(in).csv,tr,50.814125000000004,-9.524875000000003,True
+P-ae8e505906f7,code,C,main,3,Q09,geometry,medium,3,unified,No,No,True,113.42,1672,885,315.38,True,results_P-ae8e505906f7.csv,,67.25475,-16.65525,True
+P-ea9c4f3cc57d,code,D,main,3,Q07,numerical,hard,1,side,No,No,True,67.213,2043,803,331.765,True,results_P-ea9c4f3cc57d.csv,,50.814125000000004,-9.524875000000003,True
+P-ea9c4f3cc57d,code,D,main,3,Q09,geometry,medium,3,side,No,No,True,58.494,2043,803,331.765,True,results_P-ea9c4f3cc57d.csv,,50.814125000000004,-9.524875000000003,True

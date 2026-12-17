@@ -1,0 +1,23 @@
+# Experiment 02 — Reproduction package
+
+Open `materials/experiment_v3.html` in a browser to run the experiment locally. Other available v3 interface variants and the pilot application are retained as materials; their inclusion does not establish which interface each participant used.
+
+## Reproduce the analysis
+Use Python 3 (tested with 3.13.5). From this directory run:
+
+```sh
+python -m pip install -r requirements.txt
+python prepare_data.py
+python analysis_experiment.py
+python visual_overview.py
+```
+
+- `raw_data/`: 22 submitted CSV files, including one duplicate submission. Pilot data are not included in the main analysis.
+- `prepare_data.py`: unwraps malformed single-field CSV rows, removes identical duplicate measurements, checks correctness and completeness, and creates `all_results_validated.csv`. No track labels or measured times are changed. Conflicting records fail validation.
+- `analysis_experiment.py`: participant-level paired t-tests, 95% confidence intervals, SEM, Cohen's d using the average of the two marginal sample variances, IQR flags and sensitivity analyses.
+- `visual_overview.py`: regenerates the four PNG figures.
+- `participant_summary.csv`, `inferential_results.csv`, `flagged_outliers.csv`: generated analysis outputs. Accuracy values in these CSVs are proportions (multiply by 100 for percentages or percentage-point differences); time is in seconds.
+
+The primary time analysis includes correct responses only; sensitivity analyses include all responses or exclude flagged correct responses. No original measurement is removed from raw files. The sample contains 21 participants and 252 task observations.
+
+Generative AI (ChatGPT) assisted with application development, task design, data preparation, analysis scripts, figures and report drafting. The researcher should verify all outputs and disclose actual usage in the final report.

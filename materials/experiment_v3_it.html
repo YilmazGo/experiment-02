@@ -1,0 +1,874 @@
+<!doctype html><html lang="it" data-session="main"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Esperimento di revisione delle modifiche</title><style>:root{color-scheme:light;font-family:Arial,sans-serif;color:#24292f;background:#f4f6f8}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:32px auto;padding:28px;background:white;border:1px solid #d4dce5;border-radius:12px}h1{font-size:26px}p{line-height:1.55}button,select,input{font:inherit;padding:12px;border:1px solid #aab8c5;border-radius:6px;background:white;color:#24292f}button{cursor:pointer}button.primary{background:#172f47;color:white}button:disabled{opacity:.5;cursor:default}label{display:block;margin:16px 0 6px}.request{background:#e6eff6;padding:16px;border-radius:8px;margin:18px 0}.diff{border:1px solid #c6d2df;border-radius:8px;overflow:hidden;margin:16px 0}.header{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#172f47;color:white;padding:14px;font-weight:bold}.legend{font-size:14px;font-weight:normal;color:#d5dfe9}.body{padding:10px}.line{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.4}.code .line{font-family:monospace}.line .content{flex:1;min-width:0}.mark{width:16px;flex:none}.removed{background:#ffebe9}.added{background:#dafbe1}.empty{background:#f3f5f7}.columns{display:grid;grid-template-columns:1fr 1fr;gap:4px}.column-title{background:#edf0f4;padding:8px;font-weight:bold;color:#46566b}.answers{display:flex;gap:12px;margin:20px 0}.answers button{flex:1}.answers .selected{outline:3px solid #172f47;background:#e6eff6}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.progress{color:#526579;font-size:14px}.shape{flex:none;width:30px;height:30px;color:#24292f}.notice{background:#edf0f4;padding:12px;border-radius:6px}.error{color:#9b2525}@media(max-width:700px){main{margin:0;padding:14px}.line{font-size:14px;padding:7px 4px}.header{flex-wrap:wrap}}
+
+.participant-id{font-size:22px;font-weight:bold;color:#172f47;margin-top:6px}.track-option{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #c6d2df;border-radius:8px;cursor:pointer;margin:12px 0}.track-option input{accent-color:#172f47;width:20px;height:20px;flex:none}.track-option small{display:block;margin-top:5px;color:#46566b;line-height:1.4}.track-option:has(input:checked){background:#e6eff6;border-color:#172f47}</style></head><body><main id="app"></main><script>// Experiment 02 — question bank. No layout is assigned here.
+// Each row is a string, or {text, shape} for monochrome symbols.
+const row = (text, shape) => ({text, shape});
+const task = (id, type, request, expected, tb, ta, cb, ca) => ({
+  id, type, request, expected,
+  text: {before: tb, after: ta},
+  code: {before: cb, after: ca}
+});
+const QUESTIONS = [
+  {
+    "id": "Q01",
+    "type": "numerical",
+    "difficulty": "medium",
+    "request": "Imposta il prezzo della camera doppia a 140 CHF, della colazione a 20 CHF e del letto aggiuntivo a 30 CHF. Lascia invariati tutti gli altri prezzi.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        "Una camera singola costa 80 CHF.",
+        "Una camera doppia costa 120 CHF.",
+        "Una camera familiare costa 160 CHF.",
+        "La colazione costa 25 CHF.",
+        "Il parcheggio costa 15 CHF.",
+        "Un letto aggiuntivo costa 35 CHF.",
+        "Il check-out tardivo costa 20 CHF."
+      ],
+      "after": [
+        "Una camera singola costa 80 CHF.",
+        "Una camera doppia costa 140 CHF.",
+        "Una camera familiare costa 160 CHF.",
+        "La colazione costa 20 CHF.",
+        "Il parcheggio costa 15 CHF.",
+        "Un letto aggiuntivo costa 30 CHF.",
+        "Il check-out tardivo costa 20 CHF."
+      ]
+    },
+    "code": {
+      "before": [
+        "single_room = 80",
+        "double_room = 120",
+        "family_room = 160",
+        "breakfast = 25",
+        "parking = 15",
+        "extra_bed = 35",
+        "late_checkout = 20"
+      ],
+      "after": [
+        "single_room = 80",
+        "double_room = 140",
+        "family_room = 160",
+        "breakfast = 20",
+        "parking = 15",
+        "extra_bed = 30",
+        "late_checkout = 20"
+      ]
+    }
+  },
+  {
+    "id": "Q02",
+    "type": "logic",
+    "difficulty": "hard",
+    "request": "Riduci la quota di iscrizione a 40 CHF, aumenta la capienza a 120, sposta la scadenza a sabato e abbassa l’età minima a 16 anni. Lascia invariate tutte le altre regole.",
+    "expected": "No",
+    "text": {
+      "before": [
+        "L’iscrizione costa 50 CHF.",
+        "L’età minima è di 18 anni.",
+        "Sono richiesti sia il passaporto sia la carta d’identità.",
+        "Possono iscriversi al massimo 100 persone.",
+        "Le iscrizioni chiudono venerdì.",
+        "Il pagamento deve essere confermato.",
+        "Gli ospiti non sono ammessi.",
+        "Le iscrizioni aprono alle 09:00."
+      ],
+      "after": [
+        "L’iscrizione costa 40 CHF.",
+        "L’età minima è di 16 anni.",
+        "È richiesto il passaporto o la carta d’identità (o entrambi).",
+        "Possono iscriversi al massimo 120 persone.",
+        "Le iscrizioni chiudono sabato.",
+        "Il pagamento deve essere confermato.",
+        "Gli ospiti non sono ammessi.",
+        "Le iscrizioni aprono alle 09:00."
+      ]
+    },
+    "code": {
+      "before": [
+        "fee = 50",
+        "min_age = 18",
+        "documents_ok = passport and id_card",
+        "capacity = 100",
+        "deadline = \"Friday\"",
+        "payment_required = True",
+        "guests_allowed = False",
+        "opening = \"09:00\""
+      ],
+      "after": [
+        "fee = 40",
+        "min_age = 16",
+        "documents_ok = passport or id_card",
+        "capacity = 120",
+        "deadline = \"Saturday\"",
+        "payment_required = True",
+        "guests_allowed = False",
+        "opening = \"09:00\""
+      ]
+    }
+  },
+  {
+    "id": "Q03",
+    "type": "geometry",
+    "difficulty": "easy",
+    "request": "Sostituisci il cerchio con un quadrato. Lascia invariati tutti gli altri oggetti.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        {
+          "text": "Posizione 1: Triangolo.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Posizione 2: Rettangolo.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Posizione 3: Cerchio.",
+          "shape": "circle"
+        },
+        {
+          "text": "Posizione 4: Rombo.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Posizione 5: Pentagono.",
+          "shape": "pentagon"
+        },
+        {
+          "text": "Posizione 6: Esagono.",
+          "shape": "hexagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "Posizione 1: Triangolo.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Posizione 2: Rettangolo.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Posizione 3: Quadrato.",
+          "shape": "square"
+        },
+        {
+          "text": "Posizione 4: Rombo.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Posizione 5: Pentagono.",
+          "shape": "pentagon"
+        },
+        {
+          "text": "Posizione 6: Esagono.",
+          "shape": "hexagon"
+        }
+      ]
+    },
+    "code": {
+      "before": [
+        {
+          "text": "slot_1 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"circle\", \"icon\": \"circle\"}",
+          "shape": "circle"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "slot_1 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q04",
+    "type": "boundary",
+    "difficulty": "hard",
+    "request": "Imposta il prezzo di ingresso per gli adulti a 18 CHF e per gli studenti a 8 CHF. Apri alle 08:30 e chiudi alle 19:00. Lascia invariate tutte le altre regole.",
+    "expected": "No",
+    "text": {
+      "before": [
+        "Gli adulti pagano 20 CHF.",
+        "I bambini di età inferiore a 12 anni entrano gratis.",
+        "Gli studenti pagano 10 CHF.",
+        "Il museo apre alle 09:00.",
+        "Il museo chiude alle 18:00.",
+        "I gruppi devono prenotare.",
+        "La capienza è di 150 persone.",
+        "È consentito fotografare."
+      ],
+      "after": [
+        "Gli adulti pagano 18 CHF.",
+        "I bambini di 12 anni o meno entrano gratis.",
+        "Gli studenti pagano 8 CHF.",
+        "Il museo apre alle 08:30.",
+        "Il museo chiude alle 19:00.",
+        "I gruppi devono prenotare.",
+        "La capienza è di 150 persone.",
+        "È consentito fotografare."
+      ]
+    },
+    "code": {
+      "before": [
+        "adult_fee = 20",
+        "free_entry = age < 12",
+        "student_fee = 10",
+        "opening = \"09:00\"",
+        "closing = \"18:00\"",
+        "group_booking_required = True",
+        "capacity = 150",
+        "photos_allowed = True"
+      ],
+      "after": [
+        "adult_fee = 18",
+        "free_entry = age <= 12",
+        "student_fee = 8",
+        "opening = \"08:30\"",
+        "closing = \"19:00\"",
+        "group_booking_required = True",
+        "capacity = 150",
+        "photos_allowed = True"
+      ]
+    }
+  },
+  {
+    "id": "Q05",
+    "type": "deletion",
+    "difficulty": "medium",
+    "request": "Elimina l’obbligo di presentare la tessera studentesca, aumenta il limite a 7 libri e prolunga il prestito a 35 giorni. Lascia invariate tutte le altre regole.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        "Si possono prendere in prestito al massimo 5 libri.",
+        "Il periodo di prestito è di 30 giorni.",
+        "È richiesta la tessera studentesca.",
+        "Non è consentito introdurre cibo.",
+        "La biblioteca chiude alle 20:00.",
+        "È consentito rinnovare il prestito."
+      ],
+      "after": [
+        "Si possono prendere in prestito al massimo 7 libri.",
+        "Il periodo di prestito è di 35 giorni.",
+        "Non è consentito introdurre cibo.",
+        "La biblioteca chiude alle 20:00.",
+        "È consentito rinnovare il prestito."
+      ]
+    },
+    "code": {
+      "before": [
+        "max_books = 5",
+        "loan_days = 30",
+        "student_id_required = True",
+        "food_allowed = False",
+        "closing = \"20:00\"",
+        "renewals_allowed = True"
+      ],
+      "after": [
+        "max_books = 7",
+        "loan_days = 35",
+        "food_allowed = False",
+        "closing = \"20:00\"",
+        "renewals_allowed = True"
+      ]
+    }
+  },
+  {
+    "id": "Q06",
+    "type": "ordering",
+    "difficulty": "medium",
+    "request": "Sostituisci il secondo oggetto con un cerchio e il sesto con un quadrato. Lascia invariate le posizioni e le forme di tutti gli altri oggetti.",
+    "expected": "No",
+    "text": {
+      "before": [
+        {
+          "text": "Posizione 1: Quadrato.",
+          "shape": "square"
+        },
+        {
+          "text": "Posizione 2: Triangolo.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Posizione 3: Rombo.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Posizione 4: Esagono.",
+          "shape": "hexagon"
+        },
+        {
+          "text": "Posizione 5: Rettangolo.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Posizione 6: Pentagono.",
+          "shape": "pentagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "Posizione 1: Quadrato.",
+          "shape": "square"
+        },
+        {
+          "text": "Posizione 2: Cerchio.",
+          "shape": "circle"
+        },
+        {
+          "text": "Posizione 3: Esagono.",
+          "shape": "hexagon"
+        },
+        {
+          "text": "Posizione 4: Rombo.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Posizione 5: Rettangolo.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Posizione 6: Quadrato.",
+          "shape": "square"
+        }
+      ]
+    },
+    "code": {
+      "before": [
+        {
+          "text": "slot_1 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "slot_1 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"circle\", \"icon\": \"circle\"}",
+          "shape": "circle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q07",
+    "type": "numerical",
+    "difficulty": "hard",
+    "request": "Imposta gli stipendi dei dipendenti A, C, F e G rispettivamente a 3350 CHF, 4500 CHF, 3800 CHF e 4600 CHF. Lascia invariati tutti gli altri stipendi.",
+    "expected": "No",
+    "text": {
+      "before": [
+        "Il dipendente A guadagna 3250 CHF.",
+        "Il dipendente B guadagna 3450 CHF.",
+        "Il dipendente C guadagna 4200 CHF.",
+        "Il dipendente D guadagna 4350 CHF.",
+        "Il dipendente E guadagna 5360 CHF.",
+        "Il dipendente F guadagna 3850 CHF.",
+        "Il dipendente G guadagna 4630 CHF.",
+        "Il dipendente H guadagna 3980 CHF."
+      ],
+      "after": [
+        "Il dipendente A guadagna 3350 CHF.",
+        "Il dipendente B guadagna 3450 CHF.",
+        "Il dipendente C guadagna 4500 CHF.",
+        "Il dipendente D guadagna 4350 CHF.",
+        "Il dipendente E guadagna 5630 CHF.",
+        "Il dipendente F guadagna 3800 CHF.",
+        "Il dipendente G guadagna 4600 CHF.",
+        "Il dipendente H guadagna 3980 CHF."
+      ]
+    },
+    "code": {
+      "before": [
+        "salary_A = 3250",
+        "salary_B = 3450",
+        "salary_C = 4200",
+        "salary_D = 4350",
+        "salary_E = 5360",
+        "salary_F = 3850",
+        "salary_G = 4630",
+        "salary_H = 3980"
+      ],
+      "after": [
+        "salary_A = 3350",
+        "salary_B = 3450",
+        "salary_C = 4500",
+        "salary_D = 4350",
+        "salary_E = 5630",
+        "salary_F = 3800",
+        "salary_G = 4600",
+        "salary_H = 3980"
+      ]
+    }
+  },
+  {
+    "id": "Q08",
+    "type": "logic",
+    "difficulty": "hard",
+    "request": "Consenti l’ingresso con una tessera associativa o un pass visitatore (o entrambi). Abbassa l’età minima a 14 anni e il prezzo di ingresso a 4 CHF. Apri alle 07:30 e chiudi alle 20:00. Lascia invariate tutte le altre regole.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        "Sono richiesti sia la tessera associativa sia il pass visitatore.",
+        "L’età minima è di 16 anni.",
+        "L’ingresso costa 5 CHF.",
+        "L’edificio apre alle 08:00.",
+        "L’edificio chiude alle 19:00.",
+        "Gli ospiti devono registrarsi.",
+        "La capienza è di 80 persone.",
+        "Gli animali domestici non sono ammessi."
+      ],
+      "after": [
+        "È richiesta la tessera associativa o il pass visitatore (o entrambi).",
+        "L’età minima è di 14 anni.",
+        "L’ingresso costa 4 CHF.",
+        "L’edificio apre alle 07:30.",
+        "L’edificio chiude alle 20:00.",
+        "Gli ospiti devono registrarsi.",
+        "La capienza è di 80 persone.",
+        "Gli animali domestici non sono ammessi."
+      ]
+    },
+    "code": {
+      "before": [
+        "access = membership_card and visitor_pass",
+        "min_age = 16",
+        "entry_fee = 5",
+        "opening = \"08:00\"",
+        "closing = \"19:00\"",
+        "guest_registration = True",
+        "capacity = 80",
+        "pets_allowed = False"
+      ],
+      "after": [
+        "access = membership_card or visitor_pass",
+        "min_age = 14",
+        "entry_fee = 4",
+        "opening = \"07:30\"",
+        "closing = \"20:00\"",
+        "guest_registration = True",
+        "capacity = 80",
+        "pets_allowed = False"
+      ]
+    }
+  },
+  {
+    "id": "Q09",
+    "type": "geometry",
+    "difficulty": "medium",
+    "request": "Sostituisci il cerchio con un quadrato e il rettangolo con un rombo. Lascia invariati tutti gli altri oggetti.",
+    "expected": "No",
+    "text": {
+      "before": [
+        {
+          "text": "Posizione 1: Triangolo.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Posizione 2: Rettangolo.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Posizione 3: Cerchio.",
+          "shape": "circle"
+        },
+        {
+          "text": "Posizione 4: Rombo.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Posizione 5: Pentagono.",
+          "shape": "pentagon"
+        },
+        {
+          "text": "Posizione 6: Esagono.",
+          "shape": "hexagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "Posizione 1: Triangolo.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Posizione 2: Rombo.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Posizione 3: Quadrato.",
+          "shape": "square"
+        },
+        {
+          "text": "Posizione 4: Rombo.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Posizione 5: Pentagono.",
+          "shape": "pentagon"
+        },
+        {
+          "text": "Posizione 6: Esagono.",
+          "shape": "triangle"
+        }
+      ]
+    },
+    "code": {
+      "before": [
+        {
+          "text": "slot_1 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"circle\", \"icon\": \"circle\"}",
+          "shape": "circle"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "slot_1 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"hexagon\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q10",
+    "type": "boundary",
+    "difficulty": "medium",
+    "request": "Consenti anche ai bambini di 10 anni di entrare da soli, riduci il prezzo di ingresso a 7 CHF e aumenta la capienza a 70 persone. Lascia invariate tutte le altre regole.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        "I bambini di età superiore a 10 anni possono entrare da soli.",
+        "L’ingresso costa 8 CHF.",
+        "La capienza è di 60 persone.",
+        "La piscina apre alle 08:00.",
+        "La piscina chiude alle 19:00.",
+        "È obbligatorio indossare la cuffia."
+      ],
+      "after": [
+        "I bambini di almeno 10 anni possono entrare da soli.",
+        "L’ingresso costa 7 CHF.",
+        "La capienza è di 70 persone.",
+        "La piscina apre alle 08:00.",
+        "La piscina chiude alle 19:00.",
+        "È obbligatorio indossare la cuffia."
+      ]
+    },
+    "code": {
+      "before": [
+        "enter_alone = age > 10",
+        "entry_fee = 8",
+        "capacity = 60",
+        "opening = \"08:00\"",
+        "closing = \"19:00\"",
+        "swim_cap_required = True"
+      ],
+      "after": [
+        "enter_alone = age >= 10",
+        "entry_fee = 7",
+        "capacity = 70",
+        "opening = \"08:00\"",
+        "closing = \"19:00\"",
+        "swim_cap_required = True"
+      ]
+    }
+  },
+  {
+    "id": "Q11",
+    "type": "addition",
+    "difficulty": "easy",
+    "request": "Riduci il prezzo della colazione a 15 CHF. Lascia invariati tutti gli altri servizi dell’hotel.",
+    "expected": "No",
+    "text": {
+      "before": [
+        "La colazione costa 20 CHF.",
+        "Il parcheggio costa 10 CHF.",
+        "Il Wi-Fi è gratuito.",
+        "Il check-in è alle 14:00.",
+        "Il check-out è alle 11:00."
+      ],
+      "after": [
+        "La colazione costa 15 CHF.",
+        "Il parcheggio costa 10 CHF.",
+        "Il Wi-Fi è gratuito.",
+        "Il check-in è alle 14:00.",
+        "Il check-out è alle 11:00.",
+        "La pulizia costa 10 CHF."
+      ]
+    },
+    "code": {
+      "before": [
+        "breakfast = 20",
+        "parking = 10",
+        "wifi = 0",
+        "check_in = \"14:00\"",
+        "check_out = \"11:00\""
+      ],
+      "after": [
+        "breakfast = 15",
+        "parking = 10",
+        "wifi = 0",
+        "check_in = \"14:00\"",
+        "check_out = \"11:00\"",
+        "cleaning_fee = 10"
+      ]
+    }
+  },
+  {
+    "id": "Q12",
+    "type": "ordering",
+    "difficulty": "medium",
+    "request": "Scambia la posizione del primo e del quarto oggetto e sostituisci il quinto oggetto con un esagono. Lascia invariati tutti gli altri oggetti.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        {
+          "text": "Posizione 1: Quadrato.",
+          "shape": "square"
+        },
+        {
+          "text": "Posizione 2: Cerchio.",
+          "shape": "circle"
+        },
+        {
+          "text": "Posizione 3: Rombo.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Posizione 4: Triangolo.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Posizione 5: Rettangolo.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Posizione 6: Pentagono.",
+          "shape": "pentagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "Posizione 1: Triangolo.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Posizione 2: Cerchio.",
+          "shape": "circle"
+        },
+        {
+          "text": "Posizione 3: Rombo.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Posizione 4: Quadrato.",
+          "shape": "square"
+        },
+        {
+          "text": "Posizione 5: Esagono.",
+          "shape": "hexagon"
+        },
+        {
+          "text": "Posizione 6: Pentagono.",
+          "shape": "pentagon"
+        }
+      ]
+    },
+    "code": {
+      "before": [
+        {
+          "text": "slot_1 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"circle\", \"icon\": \"circle\"}",
+          "shape": "circle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "slot_1 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"circle\", \"icon\": \"circle\"}",
+          "shape": "circle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        }
+      ]
+    }
+  }
+];
+</script><script>'use strict';
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => performance.now();
+const id = 'P-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('');
+const mode = document.documentElement.dataset.session === 'pilot' ? 'pilot' : 'main';
+let track, group, sequence=[], records=[], index=0, answer='', start=0, totalStart=0,total=0,armed=false;
+const $=s=>document.querySelector(s);
+const set = html=>{app.innerHTML=html;window.scrollTo(0,0)};
+const practice=task('PRACTICE','practice','Aumenta il numero massimo di visitatori da 20 a 25. Lascia invariate tutte le altre regole.','Yes',['Sono ammessi al massimo 20 visitatori.','L’ingresso costa 5 CHF.'],['Sono ammessi al massimo 25 visitatori.','L’ingresso costa 5 CHF.'],['capacity = 20','fee = 5'],['capacity = 25','fee = 5']);
+function schedule(g){const blocks=[QUESTIONS.slice(0,6),QUESTIONS.slice(6)];const order=g==='C'||g==='D'?[1,0]:[0,1];const first=g==='A'||g==='C'?'unified':'side';return order.flatMap((b,i)=>blocks[b].map(q=>({q,layout:i===0?first:first==='unified'?'side':'unified'})));}
+function aligned(q,t){const b=q[t].before,a=q[t].after;if(q.id==='Q05')return b.map((v,i)=>[v,i===2?null:a[i>2?i-1:i]]);return Array.from({length:Math.max(b.length,a.length)},(_,i)=>[b[i]??null,a[i]??null]);}
+function shape(s){const paths={triangle:'<polygon points="20,3 3,37 37,37"/>',square:'<rect x="5" y="5" width="30" height="30"/>',rectangle:'<rect x="3" y="10" width="34" height="20"/>',circle:'<circle cx="20" cy="20" r="16"/>',diamond:'<polygon points="20,3 37,20 20,37 3,20"/>',pentagon:'<polygon points="20,3 37,15 31,36 9,36 3,15"/>',hexagon:'<polygon points="10,4 30,4 38,20 30,36 10,36 2,20"/>'};return paths[s]?`<svg class="shape" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-label="${esc(s)}" role="img">${paths[s]}</svg>`:'';}
+function line(v,k){return `<div class="line ${k}"><span class="mark">${k==='removed'?'−':k==='added'?'+':''}</span><span class="content">${v===null?'':esc(typeof v==='string'?v:v.text)}</span>${v?.shape?shape(v.shape):''}</div>`;}
+function diff(q,layout){const pairs=aligned(q,track);let html=layout==='side'?'<div class="columns"><div class="column-title">PRIMA</div><div class="column-title">DOPO</div>':'';for(const [b,a] of pairs){const change=JSON.stringify(b)!==JSON.stringify(a);if(layout==='side')html+=line(b,b===null?'empty':change?'removed':'')+line(a,a===null?'empty':change?'added':'');else if(change)html+=(b===null?'':line(b,'removed'))+(a===null?'':line(a,'added'));else html+=line(b,'');}if(layout==='side')html+='</div>';return `<section class="diff ${track}"><div class="header"><span>${layout==='side'?'Confronto affiancato':'Confronto unificato'}</span><span class="legend">− rimosso &nbsp; + aggiunto</span></div><div class="body">${html}</div></section>`;}
+function welcome(){set('<h1>Esperimento di revisione delle modifiche</h1><p>Esamina le modifiche proposte e decidi se ogni richiesta è stata soddisfatta senza modifiche indesiderate. Esamina sia il testo sia i simboli. Rispondi nel modo più accurato e rapido possibile.</p><p>Dopo le esercitazioni ci sono 12 domande misurate. Usa un computer, lavora senza interruzioni se possibile e non consultare i file sorgente né ricorrere ad aiuti esterni. Puoi interrompere la partecipazione in qualsiasi momento chiudendo la pagina. Non viene richiesto il nome. Il CSV contiene le risposte, i tempi e il formato selezionato; restituiscilo solo se acconsenti a condividerli.</p><button class="primary" id="next">Continua</button>');$('#next').onclick=info;}
+function info(){set(`<h1>Informazioni sul partecipante</h1><div class="notice"><small>ID partecipante (generato automaticamente)</small><div class="participant-id">${esc(id)}</div></div><form id="info"><p>Seleziona il formato adatto alle tue competenze di programmazione:</p><label class="track-option"><input type="radio" name="track" value="text" required><span><strong>Formato testo</strong><small>Per chi non riesce a leggere facilmente codice di programmazione semplice.</small></span></label><label class="track-option"><input type="radio" name="track" value="code" required><span><strong>Formato codice</strong><small>Per chi riesce a leggere facilmente codice di programmazione semplice.</small></span></label><p><button class="primary" type="submit">Inizia le esercitazioni</button></p></form>`);$('#info').onsubmit=e=>{e.preventDefault();track=$('input[name="track"]:checked').value;group='ABCD'[crypto.getRandomValues(new Uint8Array(1))[0]%4];sequence=schedule(group);showPractice(0);};}
+function questionMarkup(q,layout,title){return `<div class="progress">${title}</div><div class="request"><strong>RICHIESTA DI MODIFICA</strong><p>${esc(q.request)}</p></div>${diff(q,layout)}<p><strong>Questa modifica soddisfa la richiesta senza introdurre modifiche indesiderate?</strong></p><div class="answers"><button id="yes" aria-pressed="false">Sì</button><button id="no" aria-pressed="false">No</button></div><div class="actions"><button id="submit" class="primary" disabled>Domanda successiva</button></div>`;}
+function bindAnswers(){answer='';for(const a of ['Yes','No'])$('#'+a.toLowerCase()).onclick=()=>{answer=a;for(const b of ['Yes','No']){const el=$('#'+b.toLowerCase());el.classList.toggle('selected',a===b);el.setAttribute('aria-pressed',String(a===b));}$('#submit').disabled=!armed;};}
+function showPractice(n){armed=true;set(questionMarkup(practice,n===0?'unified':'side',`Esercitazione ${n+1} di 2 — non misurata`));bindAnswers();$('#submit').textContent='Controlla la risposta';$('#submit').onclick=()=>{if(!answer)return;set(`<h1>Esito dell’esercitazione</h1><p>${answer==='Yes'?'Corretto.':'La risposta corretta è Sì.'} È cambiato solo il limite di visitatori.</p><button class="primary" id="next">${n===0?'Prova l’altro formato':'Continua'}</button>`);$('#next').onclick=()=>n===0?showPractice(1):ready();};}
+function ready(){set('<h1>Pronto?</h1><p>L’esperimento misurato comprende 12 domande. Non verrà mostrato se le risposte sono corrette. Non ci sono pulsanti per mettere in pausa o tornare indietro. Il timer parte quando appare la prima domanda.</p><button class="primary" id="next">Inizia il test</button>');$('#next').onclick=()=>{totalStart=0;showQuestion();};}
+function showQuestion(){armed=false;const {q,layout}=sequence[index];set(questionMarkup(q,layout,`Domanda ${index+1} di 12`));bindAnswers();$('#submit').textContent=index===11?'Termina il test':'Domanda successiva';$('#submit').onclick=()=>{if(!armed||!answer)return;armed=false;const end=now();records.push({question_id:q.id,question_type:q.type,difficulty:q.difficulty,order:index+1,layout,answer,expected:q.expected,correct:answer===q.expected,response_seconds:((end-start)/1000).toFixed(3),viewport_width:innerWidth,viewport_height:innerHeight});index++;if(index===12){total=(end-totalStart)/1000;finish();}else showQuestion();};requestAnimationFrame(()=>requestAnimationFrame(()=>{start=now();if(index===0)totalStart=start;armed=true;$('#submit').disabled=!answer;}));}
+function csv(){const rows=records.map(r=>({participant_id:id,track,group,session_type:mode,experiment_version:"3",...r,total_test_seconds:total.toFixed(3),completed:true,language:"it"}));const keys=Object.keys(rows[0]);const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';return [keys.join(','),...rows.map(r=>keys.map(k=>quote(r[k])).join(','))].join('\r\n');}
+function finish(){set('<h1>Esperimento completato</h1><p>Grazie per aver partecipato. Tutte le 12 risposte sono state registrate. Scarica il file CSV e invialo all’organizzatore dell’esperimento.</p><button class="primary" id="download">Scarica i risultati CSV</button><p class="notice">Tieni aperta questa pagina fino al salvataggio del file.</p>');$('#download').onclick=()=>{const url=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`${mode==='pilot'?'pilot':'results'}_${id}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};}
+welcome();
+</script></body></html>

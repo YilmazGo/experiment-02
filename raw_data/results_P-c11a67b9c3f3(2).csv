@@ -1,0 +1,13 @@
+participant_id,track,group,session_type,experiment_version,question_id,question_type,difficulty,order,layout,answer,expected,correct,response_seconds,viewport_width,viewport_height,total_test_seconds,completed,language
+"P-c11a67b9c3f3","text","D","main","3","Q07","numerical","hard","1","side","Yes","No","false","34.757","1230","562","380.647","true","tr"
+"P-c11a67b9c3f3","text","D","main","3","Q08","logic","hard","2","side","Yes","Yes","true","42.127","1230","562","380.647","true","tr"
+"P-c11a67b9c3f3","text","D","main","3","Q09","geometry","medium","3","side","No","No","true","35.126","1230","562","380.647","true","tr"
+"P-c11a67b9c3f3","text","D","main","3","Q10","boundary","medium","4","side","Yes","Yes","true","19.500","1230","562","380.647","true","tr"
+"P-c11a67b9c3f3","text","D","main","3","Q11","addition","easy","5","side","Yes","No","false","52.022","1230","562","380.647","true","tr"
+"P-c11a67b9c3f3","text","D","main","3","Q12","ordering","medium","6","side","Yes","Yes","true","25.099","1230","562","380.647","true","tr"
+"P-c11a67b9c3f3","text","D","main","3","Q01","numerical","medium","7","unified","Yes","Yes","true","40.289","1230","562","380.647","true","tr"
+"P-c11a67b9c3f3","text","D","main","3","Q02","logic","hard","8","unified","No","No","true","23.578","1230","562","380.647","true","tr"
+"P-c11a67b9c3f3","text","D","main","3","Q03","geometry","easy","9","unified","Yes","Yes","true","23.662","1230","562","380.647","true","tr"
+"P-c11a67b9c3f3","text","D","main","3","Q04","boundary","hard","10","unified","No","No","true","32.770","1230","562","380.647","true","tr"
+"P-c11a67b9c3f3","text","D","main","3","Q05","deletion","medium","11","unified","Yes","Yes","true","36.228","1230","562","380.647","true","tr"
+"P-c11a67b9c3f3","text","D","main","3","Q06","ordering","medium","12","unified","No","No","true","15.104","1230","562","380.647","true","tr"

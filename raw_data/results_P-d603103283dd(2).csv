@@ -1,0 +1,13 @@
+participant_id,track,group,session_type,experiment_version,question_id,question_type,difficulty,order,layout,answer,expected,correct,response_seconds,viewport_width,viewport_height,total_test_seconds,completed,language
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q01"",""numerical"",""medium"",""1"",""side"",""Yes"",""Yes"",""true"",""46.163"",""1280"",""678"",""272.247"",""true"",""tr"""
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q02"",""logic"",""hard"",""2"",""side"",""Yes"",""No"",""false"",""22.017"",""1280"",""678"",""272.247"",""true"",""tr"""
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q03"",""geometry"",""easy"",""3"",""side"",""Yes"",""Yes"",""true"",""30.773"",""1280"",""678"",""272.247"",""true"",""tr"""
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q04"",""boundary"",""hard"",""4"",""side"",""Yes"",""No"",""false"",""22.488"",""1280"",""678"",""272.247"",""true"",""tr"""
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q05"",""deletion"",""medium"",""5"",""side"",""No"",""Yes"",""false"",""13.536"",""1280"",""678"",""272.247"",""true"",""tr"""
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q06"",""ordering"",""medium"",""6"",""side"",""No"",""No"",""true"",""54.995"",""1280"",""678"",""272.247"",""true"",""tr"""
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q07"",""numerical"",""hard"",""7"",""unified"",""No"",""No"",""true"",""15.803"",""1280"",""678"",""272.247"",""true"",""tr"""
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q08"",""logic"",""hard"",""8"",""unified"",""Yes"",""Yes"",""true"",""12.886"",""1280"",""678"",""272.247"",""true"",""tr"""
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q09"",""geometry"",""medium"",""9"",""unified"",""Yes"",""No"",""false"",""12.976"",""1280"",""678"",""272.247"",""true"",""tr"""
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q10"",""boundary"",""medium"",""10"",""unified"",""Yes"",""Yes"",""true"",""17.136"",""1280"",""678"",""272.247"",""true"",""tr"""
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q11"",""addition"",""easy"",""11"",""unified"",""Yes"",""No"",""false"",""9.497"",""1280"",""678"",""272.247"",""true"",""tr"""
+"P-d603103283dd,""text"",""B"",""main"",""3"",""Q12"",""ordering"",""medium"",""12"",""unified"",""Yes"",""Yes"",""true"",""13.853"",""1280"",""678"",""272.247"",""true"",""tr"""

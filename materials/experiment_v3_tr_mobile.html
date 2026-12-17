@@ -1,0 +1,889 @@
+<!doctype html><html lang="tr" data-session="main"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Değişiklik İnceleme Deneyi</title><style>:root{color-scheme:light;font-family:Arial,sans-serif;color:#24292f;background:#f4f6f8}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:32px auto;padding:28px;background:white;border:1px solid #d4dce5;border-radius:12px}h1{font-size:26px}p{line-height:1.55}button,select,input{font:inherit;padding:12px;border:1px solid #aab8c5;border-radius:6px;background:white;color:#24292f}button{cursor:pointer}button.primary{background:#172f47;color:white}button:disabled{opacity:.5;cursor:default}label{display:block;margin:16px 0 6px}.request{background:#e6eff6;padding:16px;border-radius:8px;margin:18px 0}.diff{border:1px solid #c6d2df;border-radius:8px;overflow:hidden;margin:16px 0}.header{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#172f47;color:white;padding:14px;font-weight:bold}.legend{font-size:14px;font-weight:normal;color:#d5dfe9}.body{padding:10px}.line{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.4}.code .line{font-family:monospace}.line .content{flex:1;min-width:0}.mark{width:16px;flex:none}.removed{background:#ffebe9}.added{background:#dafbe1}.empty{background:#f3f5f7}.columns{display:grid;grid-template-columns:1fr 1fr;gap:4px}.column-title{background:#edf0f4;padding:8px;font-weight:bold;color:#46566b}.answers{display:flex;gap:12px;margin:20px 0}.answers button{flex:1}.answers .selected{outline:3px solid #172f47;background:#e6eff6}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.progress{color:#526579;font-size:14px}.shape{flex:none;width:30px;height:30px;color:#24292f}.notice{background:#edf0f4;padding:12px;border-radius:6px}.error{color:#9b2525}@media(max-width:700px){main{margin:0;padding:14px}.line{font-size:14px;padding:7px 4px}.header{flex-wrap:wrap}}
+
+.participant-id{font-size:22px;font-weight:bold;color:#172f47;margin-top:6px}.track-option{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #c6d2df;border-radius:8px;cursor:pointer;margin:12px 0}.track-option input{accent-color:#172f47;width:20px;height:20px;flex:none}.track-option small{display:block;margin-top:5px;color:#46566b;line-height:1.4}.track-option:has(input:checked){background:#e6eff6;border-color:#172f47}
+/* Mobile adaptation: preserve both columns and identical line styling. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.line{min-width:0}.content{min-width:0}
+button{min-height:46px;touch-action:manipulation}
+@media(max-width:700px){
+ main{width:100%;margin:0;padding:12px;border:0;border-radius:0;min-height:100dvh}
+ h1{font-size:23px}.request{padding:12px;margin:12px 0}.request p{margin:8px 0 0}
+ .header{padding:10px;gap:5px;font-size:14px}.legend{font-size:12px}
+ .body{padding:4px}.columns{gap:2px}.column-title{font-size:13px;padding:7px}
+ .line{font-size:14px;line-height:1.4;gap:4px;padding:7px 4px;min-height:44px}
+ .mark{width:10px}.shape{width:24px;height:24px}.answers{gap:10px;margin:14px 0}
+ .actions button{width:100%}.track-option{padding:12px}.notice{overflow-wrap:anywhere}
+}
+</style></head><body><main id="app"></main><script>// Experiment 02 — question bank. No layout is assigned here.
+// Each row is a string, or {text, shape} for monochrome symbols.
+const row = (text, shape) => ({text, shape});
+const task = (id, type, request, expected, tb, ta, cb, ca) => ({
+  id, type, request, expected,
+  text: {before: tb, after: ta},
+  code: {before: cb, after: ca}
+});
+const QUESTIONS = [
+  {
+    "id": "Q01",
+    "type": "numerical",
+    "difficulty": "medium",
+    "request": "Çift kişilik oda fiyatını 140 CHF, kahvaltıyı 20 CHF ve ek yatağı 30 CHF olarak belirleyin. Diğer tüm fiyatları değiştirmeyin.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        "Tek kişilik oda 80 CHF’dir.",
+        "Çift kişilik oda 120 CHF’dir.",
+        "Aile odası 160 CHF’dir.",
+        "Kahvaltı 25 CHF’dir.",
+        "Otopark 15 CHF’dir.",
+        "Ek yatak 35 CHF’dir.",
+        "Geç çıkış 20 CHF’dir."
+      ],
+      "after": [
+        "Tek kişilik oda 80 CHF’dir.",
+        "Çift kişilik oda 140 CHF’dir.",
+        "Aile odası 160 CHF’dir.",
+        "Kahvaltı 20 CHF’dir.",
+        "Otopark 15 CHF’dir.",
+        "Ek yatak 30 CHF’dir.",
+        "Geç çıkış 20 CHF’dir."
+      ]
+    },
+    "code": {
+      "before": [
+        "single_room = 80",
+        "double_room = 120",
+        "family_room = 160",
+        "breakfast = 25",
+        "parking = 15",
+        "extra_bed = 35",
+        "late_checkout = 20"
+      ],
+      "after": [
+        "single_room = 80",
+        "double_room = 140",
+        "family_room = 160",
+        "breakfast = 20",
+        "parking = 15",
+        "extra_bed = 30",
+        "late_checkout = 20"
+      ]
+    }
+  },
+  {
+    "id": "Q02",
+    "type": "logic",
+    "difficulty": "hard",
+    "request": "Kayıt ücretini 40 CHF’ye düşürün, kapasiteyi 120’ye çıkarın, son kayıt gününü cumartesiye alın ve minimum yaşı 16’ya düşürün. Diğer tüm kuralları değiştirmeyin.",
+    "expected": "No",
+    "text": {
+      "before": [
+        "Kayıt ücreti 50 CHF’dir.",
+        "Minimum yaş 18’dir.",
+        "Hem pasaport hem kimlik kartı gereklidir.",
+        "En fazla 100 kişi kayıt olabilir.",
+        "Kayıtlar cuma günü kapanır.",
+        "Ödeme onaylanmalıdır.",
+        "Misafirlere izin verilmez.",
+        "Kayıt başlangıç saati 09:00."
+      ],
+      "after": [
+        "Kayıt ücreti 40 CHF’dir.",
+        "Minimum yaş 16’dir.",
+        "Pasaport veya kimlik kartı (ya da her ikisi) gereklidir.",
+        "En fazla 120 kişi kayıt olabilir.",
+        "Kayıtlar cumartesi günü kapanır.",
+        "Ödeme onaylanmalıdır.",
+        "Misafirlere izin verilmez.",
+        "Kayıt başlangıç saati 09:00."
+      ]
+    },
+    "code": {
+      "before": [
+        "fee = 50",
+        "min_age = 18",
+        "documents_ok = passport and id_card",
+        "capacity = 100",
+        "deadline = \"Friday\"",
+        "payment_required = True",
+        "guests_allowed = False",
+        "opening = \"09:00\""
+      ],
+      "after": [
+        "fee = 40",
+        "min_age = 16",
+        "documents_ok = passport or id_card",
+        "capacity = 120",
+        "deadline = \"Saturday\"",
+        "payment_required = True",
+        "guests_allowed = False",
+        "opening = \"09:00\""
+      ]
+    }
+  },
+  {
+    "id": "Q03",
+    "type": "geometry",
+    "difficulty": "easy",
+    "request": "Daireyi kare ile değiştirin. Diğer tüm nesneleri değiştirmeyin.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        {
+          "text": "Konum 1: Üçgen.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Konum 2: Dikdörtgen.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Konum 3: Daire.",
+          "shape": "circle"
+        },
+        {
+          "text": "Konum 4: Eşkenar dörtgen.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Konum 5: Beşgen.",
+          "shape": "pentagon"
+        },
+        {
+          "text": "Konum 6: Altıgen.",
+          "shape": "hexagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "Konum 1: Üçgen.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Konum 2: Dikdörtgen.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Konum 3: Kare.",
+          "shape": "square"
+        },
+        {
+          "text": "Konum 4: Eşkenar dörtgen.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Konum 5: Beşgen.",
+          "shape": "pentagon"
+        },
+        {
+          "text": "Konum 6: Altıgen.",
+          "shape": "hexagon"
+        }
+      ]
+    },
+    "code": {
+      "before": [
+        {
+          "text": "slot_1 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"circle\", \"icon\": \"circle\"}",
+          "shape": "circle"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "slot_1 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q04",
+    "type": "boundary",
+    "difficulty": "hard",
+    "request": "Yetişkin giriş ücretini 18 CHF, öğrenci giriş ücretini 8 CHF yapın. Açılış saatini 08:30, kapanış saatini 19:00 olarak belirleyin. Diğer tüm kuralları değiştirmeyin.",
+    "expected": "No",
+    "text": {
+      "before": [
+        "Yetişkinler 20 CHF öder.",
+        "12 yaşından küçük çocuklar ücretsiz girer.",
+        "Öğrenciler 10 CHF öder.",
+        "Müze saat 09:00’de açılır.",
+        "Müze saat 18:00’de kapanır.",
+        "Gruplar için rezervasyon gereklidir.",
+        "Kapasite 150 kişidir.",
+        "Fotoğraf çekmeye izin verilir."
+      ],
+      "after": [
+        "Yetişkinler 18 CHF öder.",
+        "12 yaşında veya daha küçük çocuklar ücretsiz girer.",
+        "Öğrenciler 8 CHF öder.",
+        "Müze saat 08:30’de açılır.",
+        "Müze saat 19:00’de kapanır.",
+        "Gruplar için rezervasyon gereklidir.",
+        "Kapasite 150 kişidir.",
+        "Fotoğraf çekmeye izin verilir."
+      ]
+    },
+    "code": {
+      "before": [
+        "adult_fee = 20",
+        "free_entry = age < 12",
+        "student_fee = 10",
+        "opening = \"09:00\"",
+        "closing = \"18:00\"",
+        "group_booking_required = True",
+        "capacity = 150",
+        "photos_allowed = True"
+      ],
+      "after": [
+        "adult_fee = 18",
+        "free_entry = age <= 12",
+        "student_fee = 8",
+        "opening = \"08:30\"",
+        "closing = \"19:00\"",
+        "group_booking_required = True",
+        "capacity = 150",
+        "photos_allowed = True"
+      ]
+    }
+  },
+  {
+    "id": "Q05",
+    "type": "deletion",
+    "difficulty": "medium",
+    "request": "Öğrenci kimliği zorunluluğunu kaldırın, ödünç alınabilecek kitap sayısını 7’ye ve ödünç alma süresini 35 güne çıkarın. Diğer tüm kuralları değiştirmeyin.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        "En fazla 5 kitap ödünç alınabilir.",
+        "Ödünç alma süresi 30 gündür.",
+        "Öğrenci kimliği gereklidir.",
+        "Yiyeceğe izin verilmez.",
+        "Kütüphane saat 20:00’de kapanır.",
+        "Ödünç alma süresi uzatılabilir."
+      ],
+      "after": [
+        "En fazla 7 kitap ödünç alınabilir.",
+        "Ödünç alma süresi 35 gündür.",
+        "Yiyeceğe izin verilmez.",
+        "Kütüphane saat 20:00’de kapanır.",
+        "Ödünç alma süresi uzatılabilir."
+      ]
+    },
+    "code": {
+      "before": [
+        "max_books = 5",
+        "loan_days = 30",
+        "student_id_required = True",
+        "food_allowed = False",
+        "closing = \"20:00\"",
+        "renewals_allowed = True"
+      ],
+      "after": [
+        "max_books = 7",
+        "loan_days = 35",
+        "food_allowed = False",
+        "closing = \"20:00\"",
+        "renewals_allowed = True"
+      ]
+    }
+  },
+  {
+    "id": "Q06",
+    "type": "ordering",
+    "difficulty": "medium",
+    "request": "İkinci nesneyi daire, altıncı nesneyi kare ile değiştirin. Diğer tüm nesnelerin konumlarını ve şekillerini değiştirmeyin.",
+    "expected": "No",
+    "text": {
+      "before": [
+        {
+          "text": "Konum 1: Kare.",
+          "shape": "square"
+        },
+        {
+          "text": "Konum 2: Üçgen.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Konum 3: Eşkenar dörtgen.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Konum 4: Altıgen.",
+          "shape": "hexagon"
+        },
+        {
+          "text": "Konum 5: Dikdörtgen.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Konum 6: Beşgen.",
+          "shape": "pentagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "Konum 1: Kare.",
+          "shape": "square"
+        },
+        {
+          "text": "Konum 2: Daire.",
+          "shape": "circle"
+        },
+        {
+          "text": "Konum 3: Altıgen.",
+          "shape": "hexagon"
+        },
+        {
+          "text": "Konum 4: Eşkenar dörtgen.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Konum 5: Dikdörtgen.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Konum 6: Kare.",
+          "shape": "square"
+        }
+      ]
+    },
+    "code": {
+      "before": [
+        {
+          "text": "slot_1 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "slot_1 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"circle\", \"icon\": \"circle\"}",
+          "shape": "circle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q07",
+    "type": "numerical",
+    "difficulty": "hard",
+    "request": "A, C, F ve G çalışanlarının maaşlarını sırasıyla 3350 CHF, 4500 CHF, 3800 CHF ve 4600 CHF olarak belirleyin. Diğer tüm maaşları değiştirmeyin.",
+    "expected": "No",
+    "text": {
+      "before": [
+        "A çalışanının maaşı 3250 CHF’dir.",
+        "B çalışanının maaşı 3450 CHF’dir.",
+        "C çalışanının maaşı 4200 CHF’dir.",
+        "D çalışanının maaşı 4350 CHF’dir.",
+        "E çalışanının maaşı 5360 CHF’dir.",
+        "F çalışanının maaşı 3850 CHF’dir.",
+        "G çalışanının maaşı 4630 CHF’dir.",
+        "H çalışanının maaşı 3980 CHF’dir."
+      ],
+      "after": [
+        "A çalışanının maaşı 3350 CHF’dir.",
+        "B çalışanının maaşı 3450 CHF’dir.",
+        "C çalışanının maaşı 4500 CHF’dir.",
+        "D çalışanının maaşı 4350 CHF’dir.",
+        "E çalışanının maaşı 5630 CHF’dir.",
+        "F çalışanının maaşı 3800 CHF’dir.",
+        "G çalışanının maaşı 4600 CHF’dir.",
+        "H çalışanının maaşı 3980 CHF’dir."
+      ]
+    },
+    "code": {
+      "before": [
+        "salary_A = 3250",
+        "salary_B = 3450",
+        "salary_C = 4200",
+        "salary_D = 4350",
+        "salary_E = 5360",
+        "salary_F = 3850",
+        "salary_G = 4630",
+        "salary_H = 3980"
+      ],
+      "after": [
+        "salary_A = 3350",
+        "salary_B = 3450",
+        "salary_C = 4500",
+        "salary_D = 4350",
+        "salary_E = 5630",
+        "salary_F = 3800",
+        "salary_G = 4600",
+        "salary_H = 3980"
+      ]
+    }
+  },
+  {
+    "id": "Q08",
+    "type": "logic",
+    "difficulty": "hard",
+    "request": "Üyelik kartı veya ziyaretçi kartı (ya da her ikisi) ile girişe izin verin. Minimum yaşı 14’e, giriş ücretini 4 CHF’ye düşürün. Açılışı 07:30, kapanışı 20:00 yapın. Diğer tüm kuralları değiştirmeyin.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        "Hem üyelik kartı hem ziyaretçi kartı gereklidir.",
+        "Minimum yaş 16’dir.",
+        "Giriş ücreti 5 CHF’dir.",
+        "Bina saat 08:00’de açılır.",
+        "Bina saat 19:00’de kapanır.",
+        "Misafirler kayıt yaptırmalıdır.",
+        "Kapasite 80 kişidir.",
+        "Evcil hayvanlara izin verilmez."
+      ],
+      "after": [
+        "Üyelik kartı veya ziyaretçi kartı (ya da her ikisi) gereklidir.",
+        "Minimum yaş 14’dir.",
+        "Giriş ücreti 4 CHF’dir.",
+        "Bina saat 07:30’de açılır.",
+        "Bina saat 20:00’de kapanır.",
+        "Misafirler kayıt yaptırmalıdır.",
+        "Kapasite 80 kişidir.",
+        "Evcil hayvanlara izin verilmez."
+      ]
+    },
+    "code": {
+      "before": [
+        "access = membership_card and visitor_pass",
+        "min_age = 16",
+        "entry_fee = 5",
+        "opening = \"08:00\"",
+        "closing = \"19:00\"",
+        "guest_registration = True",
+        "capacity = 80",
+        "pets_allowed = False"
+      ],
+      "after": [
+        "access = membership_card or visitor_pass",
+        "min_age = 14",
+        "entry_fee = 4",
+        "opening = \"07:30\"",
+        "closing = \"20:00\"",
+        "guest_registration = True",
+        "capacity = 80",
+        "pets_allowed = False"
+      ]
+    }
+  },
+  {
+    "id": "Q09",
+    "type": "geometry",
+    "difficulty": "medium",
+    "request": "Daireyi kare, dikdörtgeni eşkenar dörtgen ile değiştirin. Diğer tüm nesneleri değiştirmeyin.",
+    "expected": "No",
+    "text": {
+      "before": [
+        {
+          "text": "Konum 1: Üçgen.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Konum 2: Dikdörtgen.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Konum 3: Daire.",
+          "shape": "circle"
+        },
+        {
+          "text": "Konum 4: Eşkenar dörtgen.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Konum 5: Beşgen.",
+          "shape": "pentagon"
+        },
+        {
+          "text": "Konum 6: Altıgen.",
+          "shape": "hexagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "Konum 1: Üçgen.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Konum 2: Eşkenar dörtgen.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Konum 3: Kare.",
+          "shape": "square"
+        },
+        {
+          "text": "Konum 4: Eşkenar dörtgen.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Konum 5: Beşgen.",
+          "shape": "pentagon"
+        },
+        {
+          "text": "Konum 6: Altıgen.",
+          "shape": "triangle"
+        }
+      ]
+    },
+    "code": {
+      "before": [
+        {
+          "text": "slot_1 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"circle\", \"icon\": \"circle\"}",
+          "shape": "circle"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "slot_1 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"hexagon\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q10",
+    "type": "boundary",
+    "difficulty": "medium",
+    "request": "10 yaşındaki çocukların da yalnız girmesine izin verin, giriş ücretini 7 CHF’ye düşürün ve kapasiteyi 70’e çıkarın. Diğer tüm kuralları değiştirmeyin.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        "10 yaşından büyük çocuklar yalnız girebilir.",
+        "Giriş ücreti 8 CHF’dir.",
+        "Kapasite 60 kişidir.",
+        "Havuz saat 08:00’de açılır.",
+        "Havuz saat 19:00’de kapanır.",
+        "Bone takmak zorunludur."
+      ],
+      "after": [
+        "10 yaşında veya daha büyük çocuklar yalnız girebilir.",
+        "Giriş ücreti 7 CHF’dir.",
+        "Kapasite 70 kişidir.",
+        "Havuz saat 08:00’de açılır.",
+        "Havuz saat 19:00’de kapanır.",
+        "Bone takmak zorunludur."
+      ]
+    },
+    "code": {
+      "before": [
+        "enter_alone = age > 10",
+        "entry_fee = 8",
+        "capacity = 60",
+        "opening = \"08:00\"",
+        "closing = \"19:00\"",
+        "swim_cap_required = True"
+      ],
+      "after": [
+        "enter_alone = age >= 10",
+        "entry_fee = 7",
+        "capacity = 70",
+        "opening = \"08:00\"",
+        "closing = \"19:00\"",
+        "swim_cap_required = True"
+      ]
+    }
+  },
+  {
+    "id": "Q11",
+    "type": "addition",
+    "difficulty": "easy",
+    "request": "Kahvaltı fiyatını 15 CHF’ye düşürün. Diğer tüm otel hizmetlerini değiştirmeyin.",
+    "expected": "No",
+    "text": {
+      "before": [
+        "Kahvaltı 20 CHF’dir.",
+        "Otopark 10 CHF’dir.",
+        "Wi-Fi ücretsizdir.",
+        "Otele giriş saati 14:00.",
+        "Otelden çıkış saati 11:00."
+      ],
+      "after": [
+        "Kahvaltı 15 CHF’dir.",
+        "Otopark 10 CHF’dir.",
+        "Wi-Fi ücretsizdir.",
+        "Otele giriş saati 14:00.",
+        "Otelden çıkış saati 11:00.",
+        "Temizlik ücreti 10 CHF’dir."
+      ]
+    },
+    "code": {
+      "before": [
+        "breakfast = 20",
+        "parking = 10",
+        "wifi = 0",
+        "check_in = \"14:00\"",
+        "check_out = \"11:00\""
+      ],
+      "after": [
+        "breakfast = 15",
+        "parking = 10",
+        "wifi = 0",
+        "check_in = \"14:00\"",
+        "check_out = \"11:00\"",
+        "cleaning_fee = 10"
+      ]
+    }
+  },
+  {
+    "id": "Q12",
+    "type": "ordering",
+    "difficulty": "medium",
+    "request": "Birinci ve dördüncü nesnelerin yerlerini değiştirin ve beşinci nesneyi altıgen ile değiştirin. Diğer tüm nesneleri değiştirmeyin.",
+    "expected": "Yes",
+    "text": {
+      "before": [
+        {
+          "text": "Konum 1: Kare.",
+          "shape": "square"
+        },
+        {
+          "text": "Konum 2: Daire.",
+          "shape": "circle"
+        },
+        {
+          "text": "Konum 3: Eşkenar dörtgen.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Konum 4: Üçgen.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Konum 5: Dikdörtgen.",
+          "shape": "rectangle"
+        },
+        {
+          "text": "Konum 6: Beşgen.",
+          "shape": "pentagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "Konum 1: Üçgen.",
+          "shape": "triangle"
+        },
+        {
+          "text": "Konum 2: Daire.",
+          "shape": "circle"
+        },
+        {
+          "text": "Konum 3: Eşkenar dörtgen.",
+          "shape": "diamond"
+        },
+        {
+          "text": "Konum 4: Kare.",
+          "shape": "square"
+        },
+        {
+          "text": "Konum 5: Altıgen.",
+          "shape": "hexagon"
+        },
+        {
+          "text": "Konum 6: Beşgen.",
+          "shape": "pentagon"
+        }
+      ]
+    },
+    "code": {
+      "before": [
+        {
+          "text": "slot_1 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"circle\", \"icon\": \"circle\"}",
+          "shape": "circle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"rectangle\", \"icon\": \"rectangle\"}",
+          "shape": "rectangle"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        }
+      ],
+      "after": [
+        {
+          "text": "slot_1 = {\"label\": \"triangle\", \"icon\": \"triangle\"}",
+          "shape": "triangle"
+        },
+        {
+          "text": "slot_2 = {\"label\": \"circle\", \"icon\": \"circle\"}",
+          "shape": "circle"
+        },
+        {
+          "text": "slot_3 = {\"label\": \"diamond\", \"icon\": \"diamond\"}",
+          "shape": "diamond"
+        },
+        {
+          "text": "slot_4 = {\"label\": \"square\", \"icon\": \"square\"}",
+          "shape": "square"
+        },
+        {
+          "text": "slot_5 = {\"label\": \"hexagon\", \"icon\": \"hexagon\"}",
+          "shape": "hexagon"
+        },
+        {
+          "text": "slot_6 = {\"label\": \"pentagon\", \"icon\": \"pentagon\"}",
+          "shape": "pentagon"
+        }
+      ]
+    }
+  }
+];
+</script><script>'use strict';
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => performance.now();
+const id = 'P-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('');
+const mode = document.documentElement.dataset.session === 'pilot' ? 'pilot' : 'main';
+let track, group, sequence=[], records=[], index=0, answer='', start=0, totalStart=0,total=0,armed=false;
+const $=s=>document.querySelector(s);
+const set = html=>{app.innerHTML=html;window.scrollTo(0,0)};
+const practice=task('PRACTICE','practice','Maksimum ziyaretçi sayısını 20’den 25’e çıkarın. Diğer tüm kuralları değiştirmeyin.','Yes',['En fazla 20 ziyaretçiye izin verilir.','Giriş ücreti 5 CHF’dir.'],['En fazla 25 ziyaretçiye izin verilir.','Giriş ücreti 5 CHF’dir.'],['capacity = 20','fee = 5'],['capacity = 25','fee = 5']);
+function schedule(g){const blocks=[QUESTIONS.slice(0,6),QUESTIONS.slice(6)];const order=g==='C'||g==='D'?[1,0]:[0,1];const first=g==='A'||g==='C'?'unified':'side';return order.flatMap((b,i)=>blocks[b].map(q=>({q,layout:i===0?first:first==='unified'?'side':'unified'})));}
+function aligned(q,t){const b=q[t].before,a=q[t].after;if(q.id==='Q05')return b.map((v,i)=>[v,i===2?null:a[i>2?i-1:i]]);return Array.from({length:Math.max(b.length,a.length)},(_,i)=>[b[i]??null,a[i]??null]);}
+function shape(s){const paths={triangle:'<polygon points="20,3 3,37 37,37"/>',square:'<rect x="5" y="5" width="30" height="30"/>',rectangle:'<rect x="3" y="10" width="34" height="20"/>',circle:'<circle cx="20" cy="20" r="16"/>',diamond:'<polygon points="20,3 37,20 20,37 3,20"/>',pentagon:'<polygon points="20,3 37,15 31,36 9,36 3,15"/>',hexagon:'<polygon points="10,4 30,4 38,20 30,36 10,36 2,20"/>'};return paths[s]?`<svg class="shape" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-label="${esc(s)}" role="img">${paths[s]}</svg>`:'';}
+function line(v,k){return `<div class="line ${k}"><span class="mark">${k==='removed'?'−':k==='added'?'+':''}</span><span class="content">${v===null?'':esc(typeof v==='string'?v:v.text)}</span>${v?.shape?shape(v.shape):''}</div>`;}
+function diff(q,layout){const pairs=aligned(q,track);let html=layout==='side'?'<div class="columns"><div class="column-title">ÖNCE</div><div class="column-title">SONRA</div>':'';for(const [b,a] of pairs){const change=JSON.stringify(b)!==JSON.stringify(a);if(layout==='side')html+=line(b,b===null?'empty':change?'removed':'')+line(a,a===null?'empty':change?'added':'');else if(change)html+=(b===null?'':line(b,'removed'))+(a===null?'':line(a,'added'));else html+=line(b,'');}if(layout==='side')html+='</div>';return `<section class="diff ${track}"><div class="header"><span>${layout==='side'?'Yan yana karşılaştırma':'Birleşik karşılaştırma'}</span><span class="legend">− silinen &nbsp; + eklenen</span></div><div class="body">${html}</div></section>`;}
+function welcome(){set('<h1>Değişiklik İnceleme Deneyi</h1><p>Önerilen değişiklikleri inceleyin ve her isteğin istenmeyen değişiklikler olmadan yerine getirilip getirilmediğine karar verin. Hem yazılı içeriği hem sembolleri inceleyin. Mümkün olduğunca doğru ve hızlı cevaplayın.</p><p>Alıştırmalardan sonra ölçüme dahil olan 12 soru vardır. Telefon kullanıyorsanız ekran yönünü test boyunca değiştirmeyin; yatay konumda okumak daha rahat olabilir. Mümkünse kesintisiz çalışın ve kaynak dosyaları incelemeyin veya dışarıdan yardım almayın. Sayfayı kapatarak istediğiniz zaman katılımı sonlandırabilirsiniz. İsim istenmez. CSV dosyası cevaplarınızı, sürelerinizi ve seçtiğiniz formatı içerir; yalnızca paylaşmayı kabul ediyorsanız gönderin.</p><button class="primary" id="next">Devam et</button>');$('#next').onclick=info;}
+function info(){set(`<h1>Katılımcı bilgileri</h1><div class="notice"><small>Katılımcı ID (otomatik oluşturulur)</small><div class="participant-id">${esc(id)}</div></div><form id="info"><p>Lütfen programlama becerinize uygun formatı seçin:</p><label class="track-option"><input type="radio" name="track" value="text" required><span><strong>Metin Formatı</strong><small>Basit programlama kodunu rahatça okuyamayan katılımcılar için.</small></span></label><label class="track-option"><input type="radio" name="track" value="code" required><span><strong>Kod Formatı</strong><small>Basit programlama kodunu rahatça okuyabilen katılımcılar için.</small></span></label><p><button class="primary" type="submit">Alıştırmaya başla</button></p></form>`);$('#info').onsubmit=e=>{e.preventDefault();track=$('input[name="track"]:checked').value;group='ABCD'[crypto.getRandomValues(new Uint8Array(1))[0]%4];sequence=schedule(group);showPractice(0);};}
+function questionMarkup(q,layout,title){return `<div class="progress">${title}</div><div class="request"><strong>İNCELEME GÖREVİ</strong><p>${esc(q.request)}</p></div>${diff(q,layout)}<p><strong>Bu değişiklik, istenmeyen başka değişiklikler yapmadan isteği yerine getiriyor mu?</strong></p><div class="answers"><button id="yes" aria-pressed="false">Evet</button><button id="no" aria-pressed="false">Hayır</button></div><div class="actions"><button id="submit" class="primary" disabled>Sonraki soru</button></div>`;}
+function bindAnswers(){answer='';for(const a of ['Yes','No'])$('#'+a.toLowerCase()).onclick=()=>{answer=a;for(const b of ['Yes','No']){const el=$('#'+b.toLowerCase());el.classList.toggle('selected',a===b);el.setAttribute('aria-pressed',String(a===b));}$('#submit').disabled=!armed;};}
+function showPractice(n){armed=true;set(questionMarkup(practice,n===0?'unified':'side',`Alıştırma ${n+1}/2 — ölçüme dahil değil`));bindAnswers();$('#submit').textContent='Alıştırma cevabını kontrol et';$('#submit').onclick=()=>{if(!answer)return;set(`<h1>Alıştırma sonucu</h1><p>${answer==='Yes'?'Doğru.':'Doğru cevap Evet.'} Yalnızca ziyaretçi sınırı değişti.</p><button class="primary" id="next">${n===0?'Diğer görünümü dene':'Devam et'}</button>`);$('#next').onclick=()=>n===0?showPractice(1):ready();};}
+function ready(){set('<h1>Hazır mısınız?</h1><p>Ölçülen deney 12 sorudan oluşur. Cevapların doğru olup olmadığı gösterilmez. Duraklatma veya geri dönme düğmesi yoktur. İlk soru görüntülendiğinde süre başlar.</p><button class="primary" id="next">Teste başla</button>');$('#next').onclick=()=>{totalStart=0;showQuestion();};}
+function showQuestion(){armed=false;const {q,layout}=sequence[index];set(questionMarkup(q,layout,`Soru ${index+1}/12`));bindAnswers();$('#submit').textContent=index===11?'Testi bitir':'Sonraki soru';$('#submit').onclick=()=>{if(!armed||!answer)return;armed=false;const end=now();records.push({question_id:q.id,question_type:q.type,difficulty:q.difficulty,order:index+1,layout,answer,expected:q.expected,correct:answer===q.expected,response_seconds:((end-start)/1000).toFixed(3),viewport_width:innerWidth,viewport_height:innerHeight});index++;if(index===12){total=(end-totalStart)/1000;finish();}else showQuestion();};requestAnimationFrame(()=>requestAnimationFrame(()=>{start=now();if(index===0)totalStart=start;armed=true;$('#submit').disabled=!answer;}));}
+function csv(){const rows=records.map(r=>({participant_id:id,track,group,session_type:mode,experiment_version:"3",...r,total_test_seconds:total.toFixed(3),completed:true,language:"tr",interface_version:"mobile_tr",device_class:(navigator.maxTouchPoints>0&&matchMedia("(pointer: coarse)").matches?"touch":"other")}));const keys=Object.keys(rows[0]);const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';return [keys.join(','),...rows.map(r=>keys.map(k=>quote(r[k])).join(','))].join('\r\n');}
+function finish(){set('<h1>Deney tamamlandı</h1><p>Katıldığınız için teşekkür ederiz. 12 cevabınız kaydedildi. CSV dosyanızı indirin ve deneyin düzenleyicisine gönderin.</p><button class="primary" id="download">Sonuç CSV dosyasını indir</button><p class="notice">Dosyayı kaydedene kadar bu sayfayı açık tutun. Telefonunuzda indirme gerçekleşmezse aşağıdaki paylaşma seçeneğini deneyin.</p><button id="share" hidden>CSV dosyasını paylaş</button><p id="share-status" role="status"></p>');$('#download').onclick=()=>{const url=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`${mode==='pilot'?'pilot':'results'}_${id}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000); };const share=$('#share');const file=new File([csv()],`${mode==='pilot'?'pilot':'results'}_${id}.csv`,{type:'text/csv'});if(navigator.canShare?.({files:[file]})){share.hidden=false;share.onclick=async()=>{try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')$('#share-status').textContent='Paylaşma başarısız. İndirme düğmesini kullanın.';}};}}
+welcome();
+</script></body></html>
