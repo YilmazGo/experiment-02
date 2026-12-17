@@ -21,10 +21,24 @@ ax.set(xticks=x,xticklabels=['Code (n=12)','Text (n=9)'],xlabel='Participant tra
 fig,ax=plt.subplots(figsize=(6.5,3.8)); vals=[d[(d.track==t)&(d.layout==l)].response_seconds for t in tracks for l in layouts]; bp=ax.boxplot(vals,patch_artist=True,whis=1.5,tick_labels=['Code\nUnified','Code\nSide-by-Side','Text\nUnified','Text\nSide-by-Side']);
 for i,b in enumerate(bp['boxes']): b.set_facecolor(colors[i%2]); b.set_alpha(.45)
 ax.set(xlabel='Track and visualization layout',ylabel='Response time (seconds)'); save(fig,'figure_2_time_boxplot.png')
-fig,ax=plt.subplots(figsize=(6.5,4)); bins=np.arange(0,161,10)
-for i,(t,l) in enumerate([(t,l) for t in tracks for l in layouts]):
- v=d[(d.track==t)&(d.layout==l)].response_seconds; ax.hist(v,bins=bins,histtype='step',linewidth=1.7,label=f'{t.title()} / { ["Unified","Side-by-Side"][i%2]} (n={len(v)})',color=colors[i%2],linestyle=['-','--'][i//2]);
-ax.set(xlabel='Response time (seconds)',ylabel='Count (number of responses)',xticks=np.arange(0,161,20)); ax.legend(fontsize=8); save(fig,'figure_3_time_histogram.png')
+# Separate response-time histograms, as shown in Figures 8a and 8b of the report.
+# All responses are included; the bins and axis scales are identical.
+bins = np.arange(0, 161, 10)
+for track in tracks:
+    fig, ax = plt.subplots(figsize=(7.4, 3.3))
+    for i, layout in enumerate(layouts):
+        v = d[(d.track == track) & (d.layout == layout)].response_seconds
+        counts, _ = np.histogram(v, bins=bins)
+        assert counts.sum() == len(v)
+        ax.bar(bins[:-1] + 1 + i * 4, counts, width=4, align='edge',
+               label=f'{["Unified", "Side-by-Side"][i]} (n={len(v)})', color=colors[i])
+    ax.set(xlabel='Response time (seconds)', ylabel='Count (number of responses)',
+           xlim=(0, 160), ylim=(0, 32), xticks=np.arange(0, 161, 20),
+           title=f'{track.title()} Track')
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(p / f'figure_3{"a" if track == "code" else "b"}_time_histogram_{track}.png', dpi=200)
+    plt.close(fig)
 fig,ax=plt.subplots(figsize=(6.5,3.8)); scores=d.groupby(['track','participant_id']).correct.sum(); x=np.arange(7,13)
 for i,t in enumerate(tracks):
  v=scores.loc[t].value_counts().reindex(x,fill_value=0); ax.bar(x+(i-.5)*.35,v,.35,label=t.title(),color=colors[i]);
